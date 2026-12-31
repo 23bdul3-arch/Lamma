@@ -43,6 +43,7 @@ const state = {
   thirtySaid: [],
   timerEnds: 0,
   orderPick: [],
+  orderResult: null,
   orderLeft: []
 };
 
@@ -1216,6 +1217,7 @@ function openOrderRound() {
   if (state.mode === "mix") state.mixStep = "order";
   state.current = { text: puzzle.q, items: shuffle(puzzle.items), answer: puzzle.items, hint: "أول شي بالترتيب: " + puzzle.items[0] };
   state.orderPick = [];
+  state.orderResult = null;
   state.flash = "";
   state.showHint = false;
   state.screen = "order";
@@ -1238,11 +1240,15 @@ function renderOrder() {
           <span>دور ${escapeHtml(teamName(state.turn))}</span>
         </div>
         <p class="prompt">${escapeHtml(state.current.text)}</p>
-        <div class="judge">${state.current.items.map((item) => `<button type="button" data-order="${escapeHtml(item)}" ${state.orderPick.includes(item) ? "disabled" : ""}>${escapeHtml(item)}</button>`).join("")}</div>
+        <div class="judge">${state.current.items.map((item) => `<button type="button" data-order="${escapeHtml(item)}" ${state.orderPick.includes(item) || state.orderResult ? "disabled" : ""}>${escapeHtml(item)}</button>`).join("")}</div>
         <p class="lead">ترتيبكم: ${state.orderPick.map(escapeHtml).join(" ← ") || "اضغطوا بالترتيب"}</p>
+        ${state.orderResult ? `
+          <p class="flash ${state.orderResult.correct ? "good" : ""}">${state.orderResult.correct ? "صح. الترتيب صحيح، و" + escapeHtml(state.orderResult.who) + " أخذ 300." : "غلط. الترتيب مو صحيح، وانخصم 100 من " + escapeHtml(state.orderResult.who) + "."}</p>
+          ${state.orderResult.correct ? "" : `<p class="lead">الترتيب الصحيح: ${state.orderResult.answer.map(escapeHtml).join(" ← ")}</p>`}
+          <button class="primary" type="button" id="orderNext">${state.mode !== "mix" && state.round + 1 >= state.rounds ? "النتيجة" : "التالي"}</button>
+        ` : `
         ${state.showHint ? `<div class="hint">تلميح: ${escapeHtml(state.current.hint)}</div>` : ""}
-        <button class="ghost" id="hint" ${state.hints[state.turn] > 0 && !state.showHint ? "" : "disabled"}>${state.showHint ? "التلميح ظاهر" : state.hints[state.turn] > 0 ? "تلميح" : "التلميح مستخدم"}</button>
-        ${state.flash ? `<p class="flash ${state.flashGood ? "good" : ""}">${escapeHtml(state.flash)}</p>` : ""}
+        <button class="ghost" id="hint" ${state.hints[state.turn] > 0 && !state.showHint ? "" : "disabled"}>${state.showHint ? "التلميح ظاهر" : state.hints[state.turn] > 0 ? "تلميح" : "التلميح مستخدم"}</button>`}
       </section>
       ${scoreBox(1, "clay")}
     </div>
@@ -1256,8 +1262,11 @@ function renderOrder() {
     save();
     render();
   };
+  const orderNext = document.getElementById("orderNext");
+  if (orderNext) orderNext.onclick = () => finishOrderRound();
   document.querySelectorAll("[data-order]").forEach((button) => {
     button.onclick = () => {
+      if (state.orderResult) return;
       state.orderPick.push(button.dataset.order);
       if (state.orderPick.length < 4) {
         render();
@@ -1265,21 +1274,32 @@ function renderOrder() {
       }
       const correct = state.orderPick.every((item, index) => item === state.current.answer[index]);
       state.scores[state.turn] += correct ? 300 : -100;
-      state.turn = state.turn === 0 ? 1 : 0;
-      if (state.mode === "mix") {
-        advanceMix();
-        return;
-      }
-      state.round += 1;
-      if (state.round >= state.rounds) state.screen = "result";
-      else {
-        openOrderRound();
-        return;
-      }
+      state.orderResult = {
+        correct,
+        who: teamName(state.turn),
+        answer: state.current.answer.slice()
+      };
       save();
       render();
     };
   });
+}
+
+function finishOrderRound() {
+  state.orderResult = null;
+  state.turn = state.turn === 0 ? 1 : 0;
+  if (state.mode === "mix") {
+    advanceMix();
+    return;
+  }
+  state.round += 1;
+  if (state.round >= state.rounds) state.screen = "result";
+  else {
+    openOrderRound();
+    return;
+  }
+  save();
+  render();
 }
 
 function formatWhen(value) {
