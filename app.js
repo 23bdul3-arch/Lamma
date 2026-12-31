@@ -263,8 +263,8 @@ function hintBudget() {
 
 function canStart() {
   if (!state.teamA.trim() || !state.teamB.trim()) return false;
-  if (state.mode === "thirteen") return state.selected.length >= 3 && [3, 5, 8].includes(state.rounds);
-  if (state.selected.length < 7) return false;
+  if (state.selected.length < 5) return false;
+  if (state.mode === "thirteen") return [3, 5, 8].includes(state.rounds);
   if (state.mode === "mix") {
     const rounds = mixRounds();
     return [3, 5, 8].includes(rounds.board) && [3, 5, 8].includes(rounds.thirty) && [3, 5, 8].includes(rounds.order);
@@ -527,23 +527,23 @@ function renderHome() {
       <div class="modes">
         <button class="mode" id="modeBoard">
           <strong>تحدي الفئات</strong>
-          <span>اختاروا 7 فئات أو أكثر وعدد الجولات. بعد البداية تختارون الصعوبة.</span>
+          <span>اختاروا 5 فئات أو أكثر وعدد الجولات. بعد البداية تختارون الصعوبة.</span>
         </button>
         <button class="mode" id="modeMix">
           <strong>اللعبة الجامعة</strong>
-          <span>اختاروا كم سؤال فئات، وكم تحدي الثلاثين، وكم ترتيب. الجولات تمشي بالتناوب.</span>
+          <span>اختاروا 5 فئات أو أكثر، وكم سؤال من كل نوع. الجولات تمشي بالتناوب.</span>
         </button>
         <button class="mode" id="modeThirteen">
           <strong>سؤال و١٣ جواب</strong>
-          <span>اختاروا الفئات وعدد الجولات. الجواب السهل بـ 100 والأصعب بـ 1000.</span>
+          <span>اختاروا 5 فئات أو أكثر وعدد الجولات. الجواب السهل بـ 100 والأصعب بـ 1000.</span>
         </button>
         <button class="mode" id="modeThirty">
           <strong>تحدي الثلاثين</strong>
-          <span>اختاروا 7 فئات أو أكثر وعدد الجولات. بعد البداية تختارون الصعوبة.</span>
+          <span>اختاروا 5 فئات أو أكثر وعدد الجولات. بعد البداية تختارون الصعوبة.</span>
         </button>
         <button class="mode" id="modeOrder">
           <strong>الترتيب</strong>
-          <span>اختاروا 7 فئات أو أكثر وعدد الجولات. بعد البداية تختارون الصعوبة.</span>
+          <span>اختاروا 5 فئات أو أكثر وعدد الجولات. بعد البداية تختارون الصعوبة.</span>
         </button>
       </div>
       <div class="actions" style="justify-content:center">
@@ -595,12 +595,12 @@ function renderSetup() {
   const thirteenMode = state.mode === "thirteen";
   const singleCat = state.mode === "thirty" || state.mode === "order";
   const pickCats = setupCats();
-  const need = boardMode ? 6 : thirteenMode ? 3 : 1;
+  const need = 5;
   const lead = thirteenMode
-    ? "اختاروا 3 فئات على الأقل، وحددوا عدد الجولات. المختار الآن: " + state.selected.length
+    ? "اختاروا 5 فئات على الأقل، وحددوا عدد الجولات. المختار الآن: " + state.selected.length
     : state.mode === "mix"
-      ? "اختاروا 7 فئات أو أكثر، ثم حددوا كم سؤال من كل نوع. المختار الآن: " + state.selected.length
-      : "اختاروا 7 فئات أو أكثر، وحددوا عدد الجولات. المختار الآن: " + state.selected.length;
+      ? "اختاروا 5 فئات أو أكثر، ثم حددوا كم سؤال من كل نوع. المختار الآن: " + state.selected.length
+      : "اختاروا 5 فئات أو أكثر، وحددوا عدد الجولات. المختار الآن: " + state.selected.length;
   app.innerHTML = shell(`
     <div class="top">
       <div class="brand">ل<span>مة</span></div>
