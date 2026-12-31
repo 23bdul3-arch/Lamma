@@ -144,8 +144,17 @@ input {
 
 .cats {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
+}
+
+.playbar {
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fffdf9;
+  border: 1px solid var(--line);
+  font-weight: 700;
 }
 
 .cat {
