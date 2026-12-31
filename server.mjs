@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
-import { getIdentity, requireIdentity } from "./cursor/identity.js";
+import { POST as postAuth } from "./api/auth.js";
 import { GET as getGames, POST as postGames } from "./api/games.js";
 import { GET as getMe } from "./api/me.js";
 
@@ -34,13 +34,19 @@ async function send(res, response) {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://127.0.0.1");
-    if (url.pathname === "/api/me" || url.pathname === "/api/games") {
+    if (url.pathname.startsWith("/api/")) {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const request = toRequest(req, Buffer.concat(chunks));
-      if (url.pathname === "/api/me") return send(res, await getMe(request));
-      if (req.method === "POST") return send(res, await postGames(request));
-      return send(res, await getGames(request));
+      if (url.pathname === "/api/me" && req.method === "GET") return send(res, await getMe(request));
+      if ((url.pathname === "/api/login" || url.pathname === "/api/register" || url.pathname === "/api/logout") && req.method === "POST") {
+        return send(res, await postAuth(request));
+      }
+      if (url.pathname === "/api/games" && req.method === "POST") return send(res, await postGames(request));
+      if (url.pathname === "/api/games" && req.method === "GET") return send(res, await getGames(request));
+      res.writeHead(404, { "content-type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ ok: false }));
+      return;
     }
     const relative = url.pathname === "/" ? "/index.html" : url.pathname;
     const file = normalize(join(root, relative));
@@ -58,10 +64,8 @@ const server = createServer(async (req, res) => {
   }
 });
 
-const port = Number(process.env.PORT || 8767);
-server.listen(port, "127.0.0.1", () => {
+const port = Number(process.env.PORT || 8788);
+const host = process.env.HOST || "0.0.0.0";
+server.listen(port, host, () => {
   console.log(`lamma on ${port}`);
 });
-
-void getIdentity;
-void requireIdentity;

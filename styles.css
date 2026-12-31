@@ -121,12 +121,16 @@ button, input { font: inherit; }
   font-weight: 700;
 }
 
-.names {
+.names, .login {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
   margin: 12px 0;
 }
+
+.login { max-width: 720px; margin-inline: auto; text-align: right; }
+.login .actions, .login .flash { grid-column: 1 / -1; }
+.login .actions { justify-content: center; }
 
 label { display: grid; gap: 6px; font-weight: 700; }
 

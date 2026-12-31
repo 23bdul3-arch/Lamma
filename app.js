@@ -1,5 +1,6 @@
 const SAVE_KEY = "lamma-family-game-v4";
 const HISTORY_KEY = "lamma-family-history-v1";
+const TOKEN_KEY = "lamma-session-v1";
 const POINTS = [200, 400, 600];
 
 const state = {
@@ -35,6 +36,7 @@ const state = {
 let viewerName = "";
 let historyRows = [];
 let timerHandle = 0;
+let authError = "";
 
 const app = document.getElementById("app");
 
@@ -74,13 +76,24 @@ function rememberGame() {
   writeHistory(rows);
 }
 
+function sessionToken() {
+  return localStorage.getItem(TOKEN_KEY) || "";
+}
+
+function authHeaders(extra) {
+  const headers = Object.assign({}, extra || {});
+  const token = sessionToken();
+  if (token) headers.authorization = "Bearer " + token;
+  return headers;
+}
+
 function save() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   rememberGame();
   if (!state.gameId || state.screen === "home" || state.screen === "history") return;
   fetch("/api/games", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: authHeaders({ "content-type": "application/json" }),
     body: JSON.stringify({ id: state.gameId, title: gameTitle(), state })
   }).catch(() => {});
 }
@@ -310,12 +323,69 @@ function submitGuess(raw) {
   revealCard(card);
 }
 
+function renderLogin() {
+  app.innerHTML = shell(`
+    <section class="hero">
+      <div class="brand">ل<span>مة</span></div>
+      <h1>دخول اللمّة</h1>
+      <p>اسم وكلمة مرور فقط. من أي جهاز، بنفس الاسم ونفس كلمة المرور، ترجع ألعابكم.</p>
+      <form class="login" id="loginForm">
+        <label>اسم المستخدم
+          <input id="username" maxlength="24" autocomplete="username" placeholder="مثلاً: عبد">
+        </label>
+        <label>كلمة المرور
+          <input id="password" type="password" maxlength="72" autocomplete="current-password" placeholder="كلمة مرور عادية">
+        </label>
+        ${authError ? `<p class="flash">${escapeHtml(authError)}</p>` : ""}
+        <div class="actions">
+          <button class="primary" id="loginBtn" type="submit">دخول</button>
+          <button class="ghost" id="registerBtn" type="button">حساب جديد</button>
+        </div>
+      </form>
+    </section>
+  `);
+  const submit = async (path) => {
+    authError = "";
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+    try {
+      const response = await fetch(path, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await response.json();
+      if (!data.ok || !data.token) {
+        authError = data.error || "ما قدرنا ندخل.";
+        renderLogin();
+        return;
+      }
+      localStorage.setItem(TOKEN_KEY, data.token);
+      viewerName = data.name || username;
+      state.screen = "home";
+      render();
+    } catch {
+      authError = "الدخول يحتاج الرابط الشغال مع الحساب.";
+      renderLogin();
+    }
+  };
+  document.getElementById("loginForm").onsubmit = (event) => {
+    event.preventDefault();
+    submit("/api/login");
+  };
+  document.getElementById("registerBtn").onclick = () => submit("/api/register");
+}
+
 function renderHome() {
+  if (!viewerName) {
+    renderLogin();
+    return;
+  }
   app.innerHTML = shell(`
     <section class="hero">
       <div class="brand">ل<span>مة</span></div>
       <h1>لمّوا الربع</h1>
-      <p>لعبة أفقية لجهاز واحد وفريقين. ${viewerName ? "الحساب: " + escapeHtml(viewerName) + ". " : ""}الألعاب تنحفظ على هالجهاز، وتقدرون تسكّرون الصفحة وترجعون لها.</p>
+      <p>الحساب: ${escapeHtml(viewerName)}. الألعاب محفوظة على هالحساب، وتطلع من أي جهاز بنفس الاسم وكلمة المرور.</p>
       <div class="modes">
         <button class="mode" id="modeBoard">
           <strong>تحدي الفئات</strong>
@@ -336,6 +406,7 @@ function renderHome() {
       </div>
       <div class="actions" style="justify-content:center">
         <button class="ghost" id="history">سجل الألعاب</button>
+        <button class="quiet" id="logout">خروج</button>
       </div>
     </section>
   `);
@@ -353,6 +424,14 @@ function renderHome() {
     state.screen = "history";
     render();
     loadHistory();
+  };
+  document.getElementById("logout").onclick = async () => {
+    await fetch("/api/logout", { method: "POST", headers: authHeaders() }).catch(() => {});
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(SAVE_KEY);
+    viewerName = "";
+    state.screen = "home";
+    render();
   };
 }
 
@@ -818,7 +897,7 @@ function renderHistory() {
     </div>
     <section class="panel">
       <h2>سجل الألعاب</h2>
-      <p class="lead">${historyRows.length ? "اضغطوا لعبة عشان تكملونها." : "ما في ألعاب محفوظة على هالجهاز."}</p>
+      <p class="lead">${historyRows.length ? "اضغطوا لعبة عشان تكملونها." : "ما في ألعاب محفوظة على هالحساب."}</p>
       <div class="history">
         ${historyRows.map((game) => `<button class="mode" data-game="${escapeHtml(game.id)}"><strong>${escapeHtml(game.title)}</strong><span>${escapeHtml(formatWhen(game.updated_at))}</span></button>`).join("")}
       </div>
@@ -830,23 +909,23 @@ function renderHistory() {
   };
   document.querySelectorAll("[data-game]").forEach((button) => {
     button.onclick = async () => {
-      const local = readHistory().find((game) => game.id === button.dataset.game);
-      if (local && local.state) {
-        Object.assign(state, local.state);
-        save();
-        render();
-        return;
-      }
       try {
-        const response = await fetch("/api/games?id=" + encodeURIComponent(button.dataset.game));
+        const response = await fetch("/api/games?id=" + encodeURIComponent(button.dataset.game), { headers: authHeaders() });
         const data = await response.json();
-        if (!data.ok) return;
-        Object.assign(state, data.game.state);
-        save();
-        render();
+        if (data.ok && data.game && data.game.state) {
+          Object.assign(state, data.game.state);
+          save();
+          render();
+          return;
+        }
       } catch {
-        return;
+        // Fall back to the copy saved on this device.
       }
+      const local = readHistory().find((game) => game.id === button.dataset.game);
+      if (!local || !local.state) return;
+      Object.assign(state, local.state);
+      save();
+      render();
     };
   });
 }
@@ -868,12 +947,12 @@ async function loadHistory() {
   const local = readHistory();
   historyRows = local;
   try {
-    const response = await fetch("/api/games");
+    const response = await fetch("/api/games", { headers: authHeaders() });
     if (response.ok) {
       const data = await response.json();
       if (data && Array.isArray(data.games)) {
-        const seen = new Set(local.map((game) => game.id));
-        historyRows = local.concat(data.games.filter((game) => game && game.id && !seen.has(game.id)));
+        historyRows = data.games;
+        writeHistory(data.games);
       }
     }
   } catch {
@@ -883,14 +962,18 @@ async function loadHistory() {
 }
 
 async function boot() {
-  try {
-    const response = await fetch("/api/me");
-    const data = await response.json();
-    if (data.ok) viewerName = data.name || "";
-  } catch {
-    viewerName = "";
+  const token = sessionToken();
+  if (token) {
+    try {
+      const response = await fetch("/api/me", { headers: authHeaders() });
+      const data = await response.json();
+      if (data.ok) viewerName = data.name || "";
+      else localStorage.removeItem(TOKEN_KEY);
+    } catch {
+      viewerName = "";
+    }
   }
-  load();
+  if (viewerName) load();
   render();
 }
 
