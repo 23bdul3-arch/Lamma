@@ -16,6 +16,7 @@ const state = {
   teamA: "",
   teamB: "",
   selected: [],
+  difficulty: "",
   turn: 0,
   scores: [0, 0],
   hints: [1, 1],
@@ -174,15 +175,29 @@ function pickQuestion(categoryId, points) {
   };
 }
 
+function difficultyName() {
+  return { easy: "سهل", medium: "متوسط", hard: "صعب" }[state.difficulty] || "";
+}
+
+function boardPoints() {
+  if (state.difficulty === "easy") return 200;
+  if (state.difficulty === "hard") return 600;
+  if (state.difficulty === "medium") return 400;
+  return 0;
+}
+
 function allUsed() {
-  return state.selected.every((id) => POINTS.every((points) => state.used[id + ":" + points]));
+  const points = boardPoints();
+  return state.selected.every((id) => [0, 1].every((slot) => state.used[id + ":" + points + ":" + slot]));
 }
 
 function canStart() {
   if (!state.teamA.trim() || !state.teamB.trim()) return false;
-  if (state.mode === "board") return state.selected.length === 6;
   if (state.mode === "thirteen") return state.selected.length >= 3;
-  return state.mode === "thirty" || state.mode === "order";
+  if (!state.difficulty) return false;
+  if (state.mode === "board") return state.selected.length === 6;
+  if (state.mode === "thirty" || state.mode === "order") return state.selected.length === 1;
+  return false;
 }
 
 function newGameId() {
@@ -204,10 +219,10 @@ function startBoard() {
   render();
 }
 
-function openTile(categoryId, points) {
-  const key = categoryId + ":" + points;
+function openTile(categoryId, points, slot) {
+  const key = categoryId + ":" + points + ":" + slot;
   if (state.used[key]) return;
-  if (state.current && (state.current.categoryId !== categoryId || state.current.points !== points)) {
+  if (state.current && (state.current.categoryId !== categoryId || state.current.points !== points || state.current.slot !== slot)) {
     state.screen = "question";
     save();
     render();
@@ -215,6 +230,7 @@ function openTile(categoryId, points) {
   }
   if (!state.current) {
     state.current = pickQuestion(categoryId, points);
+    state.current.slot = slot;
     state.showHint = false;
     state.showAnswer = false;
   }
@@ -224,9 +240,10 @@ function openTile(categoryId, points) {
 }
 
 function award(winner) {
-  const key = state.current.categoryId + ":" + state.current.points;
-  const usedIds = state.asked[key] || [];
-  state.asked[key] = usedIds.concat(state.current.index);
+  const askedKey = state.current.categoryId + ":" + state.current.points;
+  const key = askedKey + ":" + state.current.slot;
+  const usedIds = state.asked[askedKey] || [];
+  state.asked[askedKey] = usedIds.concat(state.current.index);
   state.used[key] = true;
   if (winner === 0 || winner === 1) state.scores[winner] += state.current.points;
   state.turn = state.turn === 0 ? 1 : 0;
@@ -395,7 +412,7 @@ function renderHome() {
       <div class="modes">
         <button class="mode" id="modeBoard">
           <strong>تحدي الفئات</strong>
-          <span>اختاروا 6 فئات. 200 سهل، و400 أصعب، و600 الأصعب.</span>
+          <span>اختاروا 6 فئات، وبعدها سهل أو متوسط أو صعب.</span>
         </button>
         <button class="mode" id="modeThirteen">
           <strong>سؤال و١٣ جواب</strong>
@@ -403,11 +420,11 @@ function renderHome() {
         </button>
         <button class="mode" id="modeThirty">
           <strong>تحدي الثلاثين</strong>
-          <span>اختاروا الفئة وزايدوا. عندكم 30 ثانية تجيبون العدد. إذا ما كملتوه ينخصم العدد × 10.</span>
+          <span>اختاروا الفئة والصعوبة. زايدوا، وعندكم 30 ثانية تجيبون العدد.</span>
         </button>
         <button class="mode" id="modeOrder">
           <strong>الترتيب</strong>
-          <span>رتبوا 4 أشياء. الترتيب الصح ياخذ 300، والغلط يخصم 100.</span>
+          <span>اختاروا الفئة والصعوبة، ثم رتبوا 4 أشياء. الصح 300 والغلط يخصم 100.</span>
         </button>
       </div>
       <div class="actions" style="justify-content:center">
@@ -419,6 +436,7 @@ function renderHome() {
   const openMode = (mode) => {
     state.mode = mode;
     state.selected = [];
+    state.difficulty = "";
     state.screen = "setup";
     render();
   };
@@ -441,12 +459,26 @@ function renderHome() {
   };
 }
 
+function setupCats() {
+  if (state.mode === "board") return categories();
+  if (state.mode === "thirteen") return thirteenCats();
+  if (state.mode === "thirty") return thirtyCats();
+  if (state.mode === "order") return orderBank();
+  return [];
+}
+
 function renderSetup() {
   const chosen = new Set(state.selected);
   const boardMode = state.mode === "board";
   const thirteenMode = state.mode === "thirteen";
-  const pickCats = boardMode ? categories() : thirteenMode ? thirteenCats() : [];
-  const need = boardMode ? 6 : 3;
+  const singleCat = state.mode === "thirty" || state.mode === "order";
+  const pickCats = setupCats();
+  const need = boardMode ? 6 : thirteenMode ? 3 : 1;
+  const lead = thirteenMode
+    ? "اختاروا 3 فئات على الأقل. المختار الآن: " + state.selected.length
+    : boardMode
+      ? "اختاروا 6 فئات، ثم اختاروا سهل أو متوسط أو صعب. المختار الآن: " + state.selected.length
+      : "اختاروا فئة واحدة، ثم اختاروا سهل أو متوسط أو صعب.";
   app.innerHTML = shell(`
     <div class="top">
       <div class="brand">ل<span>مة</span></div>
@@ -454,7 +486,7 @@ function renderSetup() {
     </div>
     <section class="panel">
       <h2>${boardMode ? "جهّزوا تحدي الفئات" : thirteenMode ? "جهّزوا سؤال و١٣ جواب" : state.mode === "thirty" ? "جهّزوا تحدي الثلاثين" : "جهّزوا الترتيب"}</h2>
-      <p class="lead">${boardMode || thirteenMode ? (state.selected.length >= need && boardMode ? "اخترتم 6 فئات." : "اختاروا " + (boardMode ? "6" : "3 فئات على الأقل") + ". المختار الآن: " + state.selected.length) : "اكتبوا اسم الفريقين، واللعبة تبدأ بعدها."}</p>
+      <p class="lead">${lead}</p>
       <div class="names">
         <label>الفريق الأول
           <input id="teamA" maxlength="24" value="${escapeHtml(state.teamA)}" placeholder="مثلاً: أهل البيت">
@@ -463,13 +495,17 @@ function renderSetup() {
           <input id="teamB" maxlength="24" value="${escapeHtml(state.teamB)}" placeholder="مثلاً: الربع">
         </label>
       </div>
-      ${boardMode || thirteenMode ? `<div class="cats">
+      <div class="cats">
         ${pickCats.map((category) => {
           const selected = chosen.has(category.id);
           const locked = boardMode && !selected && state.selected.length >= 6;
           return `<button class="cat ${selected ? "selected" : ""}" data-id="${category.id}" ${locked ? "disabled" : ""}>${category.name}</button>`;
         }).join("")}
-      </div>` : `<p class="lead">${state.mode === "thirty" ? "كل فئة فيها 30 جواب. المزايدة تحدد العدد، واللعبة تشغل 30 ثانية." : "كل جولة 4 أشياء، والفريق يرتبها بالضغط عليها بالترتيب."}</p>`}
+      </div>
+      ${thirteenMode ? "" : `<p class="lead">الصعوبة: ${difficultyName() || "اختاروا سهل أو متوسط أو صعب"}</p>
+      <div class="cats levels">
+        ${[["easy", "سهل"], ["medium", "متوسط"], ["hard", "صعب"]].map(([id, label]) => `<button class="cat ${state.difficulty === id ? "selected" : ""}" data-level="${id}">${label}</button>`).join("")}
+      </div>`}
       <div class="actions">
         <span class="lead">الدور يبدأ بالفريق الأول.</span>
         <button class="primary" id="play" ${canStart() ? "" : "disabled"}>ابدأ اللعبة</button>
@@ -487,11 +523,20 @@ function renderSetup() {
   };
   document.getElementById("teamA").oninput = syncNames;
   document.getElementById("teamB").oninput = syncNames;
-  document.querySelectorAll(".cat").forEach((button) => {
+  document.querySelectorAll("[data-id]").forEach((button) => {
     button.onclick = () => {
       const id = button.dataset.id;
-      if (state.selected.includes(id)) state.selected = state.selected.filter((item) => item !== id);
+      if (state.mode === "thirty" || state.mode === "order") state.selected = state.selected[0] === id ? [] : [id];
+      else if (state.selected.includes(id)) state.selected = state.selected.filter((item) => item !== id);
       else if (state.mode !== "board" || state.selected.length < 6) state.selected.push(id);
+      state.teamA = document.getElementById("teamA").value;
+      state.teamB = document.getElementById("teamB").value;
+      renderSetup();
+    };
+  });
+  document.querySelectorAll("[data-level]").forEach((button) => {
+    button.onclick = () => {
+      state.difficulty = button.dataset.level;
       state.teamA = document.getElementById("teamA").value;
       state.teamB = document.getElementById("teamB").value;
       renderSetup();
@@ -531,10 +576,11 @@ function renderBoard() {
           return `<article class="category">
             <h3>${category.name}</h3>
             <div class="points">
-              ${POINTS.map((points) => {
-                const used = state.used[id + ":" + points];
-                const open = state.current && state.current.categoryId === id && state.current.points === points;
-                return `<button class="tile ${used ? "used" : ""} ${open ? "open" : ""}" data-id="${id}" data-points="${points}" ${used ? "disabled" : ""}>${open ? "مفتوح" : points}</button>`;
+              ${[0, 1].map((slot) => {
+                const points = boardPoints();
+                const used = state.used[id + ":" + points + ":" + slot];
+                const open = state.current && state.current.categoryId === id && state.current.slot === slot;
+                return `<button class="tile ${used ? "used" : ""} ${open ? "open" : ""}" data-id="${id}" data-points="${points}" data-slot="${slot}" ${used ? "disabled" : ""}>${open ? "مفتوح" : points}</button>`;
               }).join("")}
             </div>
           </article>`;
@@ -545,7 +591,7 @@ function renderBoard() {
   `);
   bindLeave();
   document.querySelectorAll(".tile").forEach((button) => {
-    button.onclick = () => openTile(button.dataset.id, Number(button.dataset.points));
+    button.onclick = () => openTile(button.dataset.id, Number(button.dataset.points), Number(button.dataset.slot));
   });
 }
 
@@ -701,7 +747,7 @@ function startThirty() {
   state.turn = 0;
   state.round = 0;
   state.screen = "thirty";
-  state.current = { phase: "pick" };
+  state.current = { phase: "bid", categoryId: state.selected[0] };
   state.bid = 0;
   state.passed = false;
   state.thirtySaid = [];
@@ -711,7 +757,9 @@ function startThirty() {
 }
 
 function thirtyCategory() {
-  return thirtyCats().find((item) => item.id === state.current.categoryId);
+  const category = thirtyCats().find((item) => item.id === state.current.categoryId);
+  if (!category) return null;
+  return { ...category, answers: category.levels[state.difficulty] || category.levels.medium };
 }
 
 function finishThirty(success) {
@@ -725,7 +773,7 @@ function finishThirty(success) {
   state.round += 1;
   state.turn = state.turn === 0 ? 1 : 0;
   if (state.round >= 4) state.screen = "result";
-  else state.current = { phase: "pick" };
+  else state.current = { phase: "bid", categoryId: state.selected[0] };
   save();
   render();
 }
@@ -831,12 +879,15 @@ function startOrder() {
   state.scores = [0, 0];
   state.turn = 0;
   state.round = 0;
-  state.orderLeft = shuffle(orderBank().map((_, index) => index)).slice(0, 4);
+  const category = orderBank().find((item) => item.id === state.selected[0]);
+  const puzzles = category.levels[state.difficulty] || [];
+  state.orderLeft = shuffle(puzzles.map((_, index) => index)).slice(0, 4);
   openOrderRound();
 }
 
 function openOrderRound() {
-  const puzzle = orderBank()[state.orderLeft[state.round]];
+  const category = orderBank().find((item) => item.id === state.selected[0]);
+  const puzzle = category.levels[state.difficulty][state.orderLeft[state.round]];
   state.current = { text: puzzle.q, items: shuffle(puzzle.items), answer: puzzle.items };
   state.orderPick = [];
   state.flash = "";

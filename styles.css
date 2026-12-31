@@ -164,6 +164,8 @@ input {
 
 .cat:disabled { opacity: 0.4; }
 
+.levels { grid-template-columns: repeat(3, minmax(0, 180px)); justify-content: center; margin-top: 8px; }
+
 .actions {
   display: flex;
   justify-content: space-between;
