@@ -436,13 +436,56 @@ function skipThirteen() {
   openThirteenRound();
 }
 
+function editDistance(left, right) {
+  const rows = Array.from({ length: left.length + 1 }, (_, index) => [index]);
+  for (let column = 1; column <= right.length; column++) rows[0][column] = column;
+  for (let row = 1; row <= left.length; row++) {
+    for (let column = 1; column <= right.length; column++) {
+      const cost = left[row - 1] === right[column - 1] ? 0 : 1;
+      rows[row][column] = Math.min(
+        rows[row - 1][column] + 1,
+        rows[row][column - 1] + 1,
+        rows[row - 1][column - 1] + cost
+      );
+    }
+  }
+  return rows[left.length][right.length];
+}
+
+function nameScore(guess, name) {
+  if (!guess || !name) return 99;
+  if (guess === name) return 0;
+  const shorter = guess.length <= name.length ? guess : name;
+  const longer = guess.length <= name.length ? name : guess;
+  if (shorter.length >= 2 && longer.includes(shorter)) return 1;
+  const distance = editDistance(guess, name);
+  if (distance <= 2 && Math.abs(guess.length - name.length) <= 2) return 2 + distance;
+  return 99;
+}
+
+function findCloseCard(guess) {
+  let best = null;
+  let bestScore = 99;
+  let tied = false;
+  state.deck.forEach((card) => {
+    const names = [card.text].concat(card.aliases || []).map(normalize);
+    const score = Math.min(...names.map((name) => nameScore(guess, name)));
+    if (score < bestScore) {
+      best = card;
+      bestScore = score;
+      tied = false;
+    } else if (score === bestScore && score < 99) {
+      tied = true;
+    }
+  });
+  if (!best || tied || bestScore >= 99) return null;
+  return best;
+}
+
 function submitGuess(raw) {
   const guess = normalize(raw);
   if (!guess) return;
-  const card = state.deck.find((item) => {
-    const names = [item.text].concat(item.aliases).map(normalize);
-    return names.includes(guess);
-  });
+  const card = findCloseCard(guess);
   if (!card) {
     state.flashGood = false;
     state.flash = "مو موجود في القائمة. الدور ينتقل.";
