@@ -263,7 +263,7 @@ function hintBudget() {
 
 function canStart() {
   if (!state.teamA.trim() || !state.teamB.trim()) return false;
-  if (state.mode === "thirteen") return state.selected.length >= 3;
+  if (state.mode === "thirteen") return state.selected.length >= 3 && [3, 5, 8].includes(state.rounds);
   if (state.selected.length < 7) return false;
   if (state.mode === "mix") {
     const rounds = mixRounds();
@@ -351,11 +351,20 @@ function buildDeck(question) {
 
 function startThirteen() {
   newGameId();
-  state.thirteenLeft = state.selected.map((id) => {
+  const used = {};
+  state.thirteenLeft = [];
+  for (let index = 0; index < state.rounds; index++) {
+    const id = state.selected[index % state.selected.length];
     const category = thirteenCats().find((item) => item.id === id);
-    const question = category.questions[Math.floor(Math.random() * category.questions.length)];
-    return { categoryName: category.name, question };
-  });
+    const seen = used[id] || [];
+    const fresh = category.questions
+      .map((question, questionIndex) => ({ question, questionIndex }))
+      .filter((item) => !seen.includes(item.questionIndex));
+    const pool = fresh.length ? fresh : category.questions.map((question, questionIndex) => ({ question, questionIndex }));
+    const choice = pool[Math.floor(Math.random() * pool.length)];
+    used[id] = seen.concat(choice.questionIndex);
+    state.thirteenLeft.push({ categoryName: category.name, question: choice.question });
+  }
   state.round = 0;
   state.scores = [0, 0];
   state.turn = 0;
@@ -526,7 +535,7 @@ function renderHome() {
         </button>
         <button class="mode" id="modeThirteen">
           <strong>سؤال و١٣ جواب</strong>
-          <span>اختاروا الفئات. من كل فئة سؤال واحد، والجواب السهل بـ 100 والأصعب بـ 1000.</span>
+          <span>اختاروا الفئات وعدد الجولات. الجواب السهل بـ 100 والأصعب بـ 1000.</span>
         </button>
         <button class="mode" id="modeThirty">
           <strong>تحدي الثلاثين</strong>
@@ -588,7 +597,7 @@ function renderSetup() {
   const pickCats = setupCats();
   const need = boardMode ? 6 : thirteenMode ? 3 : 1;
   const lead = thirteenMode
-    ? "اختاروا 3 فئات على الأقل. المختار الآن: " + state.selected.length
+    ? "اختاروا 3 فئات على الأقل، وحددوا عدد الجولات. المختار الآن: " + state.selected.length
     : state.mode === "mix"
       ? "اختاروا 7 فئات أو أكثر، ثم حددوا كم سؤال من كل نوع. المختار الآن: " + state.selected.length
       : "اختاروا 7 فئات أو أكثر، وحددوا عدد الجولات. المختار الآن: " + state.selected.length;
@@ -614,7 +623,10 @@ function renderSetup() {
           return `<button class="cat ${selected ? "selected" : ""}" data-id="${category.id}">${category.name}</button>`;
         }).join("")}
       </div>
-      ${thirteenMode ? "" : state.mode === "mix" ? [
+      ${thirteenMode ? `<p class="lead">عدد الجولات: ${state.rounds || "اختاروا 3 أو 5 أو 8"}</p>
+      <div class="cats levels">
+        ${[3, 5, 8].map((count) => `<button class="cat ${state.rounds === count ? "selected" : ""}" data-rounds="${count}">${count}</button>`).join("")}
+      </div>` : state.mode === "mix" ? [
         ["board", "سؤال الفئات"],
         ["thirty", "تحدي الثلاثين"],
         ["order", "الترتيب"]
