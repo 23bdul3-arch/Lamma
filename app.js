@@ -194,8 +194,8 @@ function allUsed() {
 function canStart() {
   if (!state.teamA.trim() || !state.teamB.trim()) return false;
   if (state.mode === "thirteen") return state.selected.length >= 3;
-  if (!state.difficulty) return false;
   if (state.mode === "board") return state.selected.length === 6;
+  if (!state.difficulty) return false;
   if (state.mode === "thirty" || state.mode === "order") return state.selected.length === 1;
   return false;
 }
@@ -206,6 +206,7 @@ function newGameId() {
 
 function startBoard() {
   newGameId();
+  state.difficulty = "";
   state.screen = "board";
   state.turn = 0;
   state.scores = [0, 0];
@@ -412,7 +413,7 @@ function renderHome() {
       <div class="modes">
         <button class="mode" id="modeBoard">
           <strong>تحدي الفئات</strong>
-          <span>اختاروا 6 فئات، وبعدها سهل أو متوسط أو صعب.</span>
+          <span>اختاروا 6 فئات وابدأوا. بعد البداية تختارون سهل أو متوسط أو صعب.</span>
         </button>
         <button class="mode" id="modeThirteen">
           <strong>سؤال و١٣ جواب</strong>
@@ -477,7 +478,7 @@ function renderSetup() {
   const lead = thirteenMode
     ? "اختاروا 3 فئات على الأقل. المختار الآن: " + state.selected.length
     : boardMode
-      ? "اختاروا 6 فئات، ثم اختاروا سهل أو متوسط أو صعب. المختار الآن: " + state.selected.length
+      ? "اختاروا 6 فئات. المختار الآن: " + state.selected.length
       : "اختاروا فئة واحدة، ثم اختاروا سهل أو متوسط أو صعب.";
   app.innerHTML = shell(`
     <div class="top">
@@ -502,7 +503,7 @@ function renderSetup() {
           return `<button class="cat ${selected ? "selected" : ""}" data-id="${category.id}" ${locked ? "disabled" : ""}>${category.name}</button>`;
         }).join("")}
       </div>
-      ${thirteenMode ? "" : `<p class="lead">الصعوبة: ${difficultyName() || "اختاروا سهل أو متوسط أو صعب"}</p>
+      ${thirteenMode || boardMode ? "" : `<p class="lead">الصعوبة: ${difficultyName() || "اختاروا سهل أو متوسط أو صعب"}</p>
       <div class="cats levels">
         ${[["easy", "سهل"], ["medium", "متوسط"], ["hard", "صعب"]].map(([id, label]) => `<button class="cat ${state.difficulty === id ? "selected" : ""}" data-level="${id}">${label}</button>`).join("")}
       </div>`}
@@ -562,6 +563,32 @@ function scoreBox(index, tone) {
 }
 
 function renderBoard() {
+  if (!state.difficulty) {
+    app.innerHTML = shell(`
+      <div class="top">
+        <div class="brand">ل<span>مة</span></div>
+        <button class="quiet" id="leave">لعبة جديدة</button>
+      </div>
+      <section class="panel">
+        <h2>اختاروا الصعوبة</h2>
+        <p class="lead">سهل = 200، متوسط = 400، صعب = 600.</p>
+        <div class="cats levels">
+          <button class="cat" data-level="easy">سهل<br>200</button>
+          <button class="cat" data-level="medium">متوسط<br>400</button>
+          <button class="cat" data-level="hard">صعب<br>600</button>
+        </div>
+      </section>
+    `);
+    bindLeave();
+    document.querySelectorAll("[data-level]").forEach((button) => {
+      button.onclick = () => {
+        state.difficulty = button.dataset.level;
+        save();
+        render();
+      };
+    });
+    return;
+  }
   app.innerHTML = shell(`
     <div class="top">
       <div class="brand">ل<span>مة</span></div>
