@@ -71,17 +71,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "قطر",
+            "text": "الكويت",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "البحرين",
+            "text": "الإمارات",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "مصر",
+            "text": "عمان",
             "points": -700,
             "aliases": []
           }
@@ -121,39 +121,39 @@ window.LAMMA_THIRTEEN_CATS = [
             "aliases": []
           },
           {
-            "text": "موريتانيا",
+            "text": "سنغافورة",
             "points": 700,
             "aliases": []
           },
           {
-            "text": "سنغافورة",
+            "text": "جزر القمر",
             "points": 800,
             "aliases": []
           },
           {
-            "text": "جزر القمر",
+            "text": "أوزبكستان",
             "points": 900,
             "aliases": []
           },
           {
-            "text": "أوزبكستان",
+            "text": "المالديف",
             "points": 1000,
             "aliases": []
           }
         ],
         "traps": [
           {
-            "text": "الكويت",
+            "text": "أذربيجان",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "مصر",
+            "text": "تركمانستان",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "السعودية",
+            "text": "موريتانيا",
             "points": -700,
             "aliases": []
           }
@@ -215,17 +215,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "الكويت",
+            "text": "الأردن",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "السعودية",
+            "text": "الصومال",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "مصر",
+            "text": "فيتنام",
             "points": -700,
             "aliases": []
           }
@@ -293,17 +293,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "نهر النيل",
+            "text": "المحيط المتجمد الشمالي",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "بحيرة فيكتوريا",
+            "text": "البحر الكاريبي",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "قناة السويس",
+            "text": "بحر اليابان",
             "points": -700,
             "aliases": []
           }
@@ -365,17 +365,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "الواحة",
+            "text": "صحراء النقب",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "السافانا",
+            "text": "صحراء ثار",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "السهل",
+            "text": "صحراء كاراكوم",
             "points": -700,
             "aliases": []
           }
@@ -437,17 +437,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "الوادي",
+            "text": "جبال الأطلس",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "التل",
+            "text": "جبل الشيخ",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "هضبة التبت",
+            "text": "جبل موسى",
             "points": -700,
             "aliases": []
           }
@@ -515,17 +515,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "قبرص",
+            "text": "سوريا",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "إيران",
+            "text": "لبنان",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "تركيا",
+            "text": "اليمن",
             "points": -700,
             "aliases": []
           }
@@ -587,17 +587,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "اليمن",
+            "text": "إثيوبيا",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "السعودية",
+            "text": "غانا",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "العراق",
+            "text": "الصومال",
             "points": -700,
             "aliases": []
           }
@@ -659,17 +659,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "المغرب",
+            "text": "النرويج",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "تونس",
+            "text": "اليونان",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "الهند",
+            "text": "بولندا",
             "points": -700,
             "aliases": []
           }
@@ -737,17 +737,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "شاورما",
+            "text": "مضغوط",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "فلافل",
+            "text": "عصيدة",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "منسف",
+            "text": "مجبوس ربيان",
             "points": -700,
             "aliases": []
           }
@@ -809,17 +809,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "خيار",
+            "text": "بطيخ",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "ذرة",
+            "text": "أناناس",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "بطاطس",
+            "text": "كيوي",
             "points": -700,
             "aliases": []
           }
@@ -881,17 +881,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "تفاح",
+            "text": "ملفوف",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "موز",
+            "text": "سبانخ",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "تمر",
+            "text": "قرنبيط",
             "points": -700,
             "aliases": []
           }
@@ -959,17 +959,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "الكلب",
+            "text": "المبرد",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "القط",
+            "text": "المشط الخشبي",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "الأسد",
+            "text": "سكين الخبز",
             "points": -700,
             "aliases": []
           }
@@ -1031,17 +1031,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "المنشفة",
+            "text": "جاكيت",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "البطانية",
+            "text": "فستان",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "السجادة",
+            "text": "معطف",
             "points": -700,
             "aliases": []
           }
@@ -1103,17 +1103,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "المكواة",
+            "text": "ميكروويف",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "الغسالة",
+            "text": "غلاية",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "المكنسة",
+            "text": "خلاط",
             "points": -700,
             "aliases": []
           }
@@ -1181,17 +1181,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "الضفدع",
+            "text": "سلحفاة بحرية",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "التمساح",
+            "text": "نجم البحر",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "فرس النهر",
+            "text": "حبار",
             "points": -700,
             "aliases": []
           }
@@ -1253,17 +1253,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "الفراشة",
+            "text": "غراب",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "النحلة",
+            "text": "بطريق",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "الخفاش",
+            "text": "نورس",
             "points": -700,
             "aliases": []
           }
@@ -1325,17 +1325,17 @@ window.LAMMA_THIRTEEN_CATS = [
         ],
         "traps": [
           {
-            "text": "القط",
+            "text": "أرنب",
             "points": -100,
             "aliases": []
           },
           {
-            "text": "الكلب",
+            "text": "ديك رومي",
             "points": -300,
             "aliases": []
           },
           {
-            "text": "الفأر",
+            "text": "بغل",
             "points": -700,
             "aliases": []
           }

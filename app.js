@@ -936,7 +936,7 @@ function renderThirteen() {
           <button class="ghost" type="button" id="judge">${state.showJudge ? "اخف القائمة" : "قائمة الحكم"}</button>
         </form>
         ${state.showJudge ? `<div class="judge">${state.deck.filter((card) => !card.open).map((card) => `<button type="button" data-reveal="${card.id}">${escapeHtml(card.text)} (${card.points})</button>`).join("")}</div>` : ""}
-        <p class="lead">المقفلة الآن: ${closed}. السهل بـ 100، والأصعب يوصل 1000. الفخ جواب يبان صح وهو غلط: −100 و−300 و−700.</p>
+        <p class="lead">المقفلة الآن: ${closed}. اضغطوا الرقم عشان ينكشف الجواب. السهل بـ 100، والأصعب يوصل 1000. الفخ جواب صحيح ويخصم: −100 و−300 و−700.</p>
       </section>
       ${scoreBox(1, "clay")}
     </div>
@@ -953,6 +953,12 @@ function renderThirteen() {
   document.querySelectorAll("[data-reveal]").forEach((button) => {
     button.onclick = () => {
       const card = state.deck.find((item) => String(item.id) === button.dataset.reveal);
+      revealCard(card);
+    };
+  });
+  document.querySelectorAll("[data-card]").forEach((button) => {
+    button.onclick = () => {
+      const card = state.deck[Number(button.dataset.card)];
       revealCard(card);
     };
   });
