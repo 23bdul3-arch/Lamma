@@ -329,6 +329,8 @@ input {
   margin-top: 10px;
 }
 
+.stage .actions { margin-top: 10px; }
+
 .judge {
   margin-top: 8px;
   display: flex;

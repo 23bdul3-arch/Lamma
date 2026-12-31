@@ -35,6 +35,7 @@ const state = {
   flash: "",
   flashGood: false,
   showJudge: false,
+  answersShown: false,
   thirteenLeft: [],
   bid: 0,
   bidLeader: 0,
@@ -368,6 +369,7 @@ function openThirteenRound() {
   state.current = { text: question.q, level: slot.categoryName };
   state.flash = "";
   state.showJudge = false;
+  state.answersShown = false;
   state.screen = "thirteen";
   save();
   render();
@@ -399,6 +401,29 @@ function revealCard(card, spoken) {
   }
   save();
   render();
+}
+
+function revealAllAnswers() {
+  state.deck.forEach((card) => { card.open = true; });
+  state.answersShown = true;
+  state.showJudge = false;
+  state.flashGood = true;
+  state.flash = "انكشفَت الإجابات. الكشف ما يعطي نقاط.";
+  save();
+  render();
+}
+
+function skipThirteen() {
+  state.answersShown = false;
+  state.showJudge = false;
+  if (state.round >= state.thirteenLeft.length - 1) {
+    state.screen = "result";
+    save();
+    render();
+    return;
+  }
+  state.round += 1;
+  openThirteenRound();
 }
 
 function submitGuess(raw) {
@@ -930,26 +955,42 @@ function renderThirteen() {
           `).join("")}
         </div>
         ${state.flash ? `<p class="flash ${state.flashGood ? "good" : ""}">${escapeHtml(state.flash)}</p>` : ""}
+        ${state.answersShown ? `
+        <div class="actions">
+          <button class="primary" type="button" id="nextQuestion">${state.round >= state.thirteenLeft.length - 1 ? "النتيجة" : "السؤال التالي"}</button>
+        </div>` : `
         <form class="guess" id="guessForm">
           <input id="guess" maxlength="40" placeholder="اكتبوا الجواب اللي انقال" autocomplete="off">
           <button class="primary" type="submit">اكشف</button>
           <button class="ghost" type="button" id="judge">${state.showJudge ? "اخف القائمة" : "قائمة الحكم"}</button>
         </form>
-        ${state.showJudge ? `<div class="judge">${state.deck.filter((card) => !card.open).map((card) => `<button type="button" data-reveal="${card.id}">${escapeHtml(card.text)} (${card.points})</button>`).join("")}</div>` : ""}
-        <p class="lead">المقفلة الآن: ${closed}. اضغطوا الرقم عشان ينكشف الجواب. السهل بـ 100، والأصعب يوصل 1000. الفخ جواب صحيح ويخصم: −100 و−300 و−700.</p>
+        <div class="actions">
+          <button class="ghost" type="button" id="revealAll">كشف الإجابات</button>
+          <button class="quiet" type="button" id="skipQuestion">تخطي السؤال</button>
+        </div>`}
+        ${state.showJudge && !state.answersShown ? `<div class="judge">${state.deck.filter((card) => !card.open).map((card) => `<button type="button" data-reveal="${card.id}">${escapeHtml(card.text)} (${card.points})</button>`).join("")}</div>` : ""}
+        <p class="lead">المقفلة الآن: ${closed}. كل سؤال فيه 13 جواب: 10 تعطي نقاط، و3 فخاخ صحيحة تخصم. السهل بـ 100، والأصعب يوصل 1000.</p>
       </section>
       ${scoreBox(1, "clay")}
     </div>
   `);
   bindLeave();
-  document.getElementById("guessForm").onsubmit = (event) => {
+  const guessForm = document.getElementById("guessForm");
+  if (guessForm) guessForm.onsubmit = (event) => {
     event.preventDefault();
     submitGuess(document.getElementById("guess").value);
   };
-  document.getElementById("judge").onclick = () => {
+  const judge = document.getElementById("judge");
+  if (judge) judge.onclick = () => {
     state.showJudge = !state.showJudge;
     render();
   };
+  const revealAll = document.getElementById("revealAll");
+  if (revealAll) revealAll.onclick = () => revealAllAnswers();
+  const skipQuestion = document.getElementById("skipQuestion");
+  if (skipQuestion) skipQuestion.onclick = () => skipThirteen();
+  const nextQuestion = document.getElementById("nextQuestion");
+  if (nextQuestion) nextQuestion.onclick = () => skipThirteen();
   document.querySelectorAll("[data-reveal]").forEach((button) => {
     button.onclick = () => {
       const card = state.deck.find((item) => String(item.id) === button.dataset.reveal);
