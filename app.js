@@ -573,11 +573,11 @@ function renderHome() {
       <div class="modes">
         <button class="mode" id="modeBoard">
           <strong>تحدي الفئات</strong>
-          <span>اختاروا 5 فئات أو أكثر. بعد البداية تظهر الفئات، وتختارون سهل أو متوسط أو صعب من كل فئة.</span>
+          <span>اختاروا 5 فئات أو أكثر. بعد البداية تظهر الفئات، وكل صعوبة فيها خانتين، وحدة لكل فريق.</span>
         </button>
         <button class="mode" id="modeMix">
           <strong>اللعبة الجامعة</strong>
-          <span>اختاروا 5 فئات أو أكثر، وكم سؤال من كل نوع. الجولات تمشي بالتناوب.</span>
+          <span>اختاروا 5 فئات أو أكثر، وكم سؤال من كل نوع. الفئات والترتيب يظهرون بلوحة، وكل صعوبة فيها خانتين.</span>
         </button>
         <button class="mode" id="modeThirteen">
           <strong>سؤال و١٣ جواب</strong>
@@ -589,7 +589,7 @@ function renderHome() {
         </button>
         <button class="mode" id="modeOrder">
           <strong>الترتيب</strong>
-          <span>اختاروا 5 فئات أو أكثر وعدد الجولات. بعد البداية تختارون الصعوبة.</span>
+          <span>اختاروا 5 فئات أو أكثر. بعد البداية تظهر الفئات، وكل صعوبة فيها خانتين، وحدة لكل فريق.</span>
         </button>
       </div>
       <div class="actions" style="justify-content:center">
@@ -754,6 +754,20 @@ function prepareGame() {
     render();
     return;
   }
+  if (state.mode === "order") {
+    state.hints = [hintBudget(), hintBudget()];
+    state.screen = "orderboard";
+    save();
+    render();
+    return;
+  }
+  if (state.mode === "mix") {
+    state.hints = [hintBudget(), hintBudget()];
+    state.schedule = buildMixSchedule();
+    state.rounds = state.schedule.length;
+    openMixStep();
+    return;
+  }
   state.screen = "level";
   save();
   render();
@@ -779,7 +793,8 @@ function renderLevel() {
   document.querySelectorAll("[data-level]").forEach((button) => {
     button.onclick = () => {
       state.difficulty = button.dataset.level;
-      launchPlay();
+      if (state.mode === "mix") startThirtyPlay();
+      else launchPlay();
     };
   });
 }
@@ -800,11 +815,11 @@ function mixRoundProgress() {
 }
 
 function playBar() {
-  const categoryId = state.mode === "board" && state.current ? state.current.categoryId : roundCategoryId();
+  const categoryId = state.current && state.current.categoryId ? state.current.categoryId : roundCategoryId();
   const category = categories().find((item) => item.id === categoryId);
   const progress = state.mode === "mix" ? mixRoundProgress() : { now: Math.min(state.round + 1, state.rounds), max: state.rounds, kind: "" };
   const part = progress.kind ? mixKindName(progress.kind) : "";
-  const level = state.mode === "board" && state.current ? pointsName(state.current.points) : difficultyName();
+  const level = state.current && state.current.points ? pointsName(state.current.points) : difficultyName();
   return `<p class="playbar">الفئة: ${escapeHtml(category ? category.name : "")} · الصعوبة: ${level} · الجولة ${progress.now} من ${progress.max}${part ? " · " + part : ""}</p>`;
 }
 
@@ -824,9 +839,20 @@ function openMixStep() {
     return;
   }
   state.mixStep = step.kind;
-  if (step.kind === "thirty") startThirtyPlay();
-  else if (step.kind === "order") openOrderRound();
-  else openBoardRound();
+  state.current = null;
+  if (step.kind === "thirty") {
+    if (!state.difficulty) {
+      state.screen = "level";
+      save();
+      render();
+      return;
+    }
+    startThirtyPlay();
+    return;
+  }
+  state.screen = step.kind === "order" ? "orderboard" : "board";
+  save();
+  render();
 }
 
 function advanceMix() {
@@ -896,7 +922,7 @@ function renderBoard() {
       <div class="brand">ل<span>مة</span></div>
       <button class="quiet" id="leave">لعبة جديدة</button>
     </div>
-    <p class="playbar">الجولة ${Math.min(state.round + 1, state.rounds)} من ${state.rounds} · دور ${escapeHtml(teamName(state.turn))} · اختاروا الفئة، وبعدين سهل أو متوسط أو صعب منها.</p>
+    <p class="playbar">الجولة ${state.mode === "mix" ? mixRoundProgress().now : Math.min(state.round + 1, state.rounds)} من ${state.mode === "mix" ? mixRoundProgress().max : state.rounds} · دور ${escapeHtml(teamName(state.turn))} · اختاروا الفئة، وبعدين سهل أو متوسط أو صعب. كل صعوبة فيها خانتين، وحدة لكل فريق.</p>
     ${state.current ? `<p class="open-note">في سؤال مفتوح. كمّلوه قبل اختيار سؤال ثاني.</p>` : ""}
     <div class="play">
       ${scoreBox(0, "teal")}
@@ -906,10 +932,13 @@ function renderBoard() {
           return `<article class="category">
             <h3>${category.name}</h3>
             <div class="points">
-              ${[["easy", 200, "سهل"], ["medium", 400, "متوسط"], ["hard", 600, "صعب"]].map(([level, points, label]) => {
-                const used = state.used[id + ":" + points + ":0"];
-                return `<button class="tile ${used ? "used" : ""}" data-id="${id}" data-points="${points}" data-slot="0" ${used ? "disabled" : ""}>${label}<small>${points}</small></button>`;
-              }).join("")}
+              ${[["easy", 200, "سهل"], ["medium", 400, "متوسط"], ["hard", 600, "صعب"]].map(([level, points, label]) => `
+                <div class="pair">
+                  ${[0, 1].map((slot) => {
+                    const used = state.used[id + ":" + points + ":" + slot];
+                    return `<button class="tile ${used ? "used" : ""}" data-id="${id}" data-points="${points}" data-slot="${slot}" ${used ? "disabled" : ""}>${label}<small>${points}</small></button>`;
+                  }).join("")}
+                </div>`).join("")}
             </div>
           </article>`;
         }).join("")}
@@ -1238,18 +1267,72 @@ function renderThirty() {
   if (state.timerEnds) timerHandle = setInterval(tickThirty, 250);
 }
 
-function openOrderRound() {
-  const category = orderBank().find((item) => item.id === roundCategoryId());
+function renderOrderBoard() {
+  app.innerHTML = shell(`
+    <div class="top">
+      <div class="brand">ل<span>مة</span></div>
+      <button class="quiet" id="leave">لعبة جديدة</button>
+    </div>
+    <p class="playbar">الجولة ${state.mode === "mix" ? mixRoundProgress().now : Math.min(state.round + 1, state.rounds)} من ${state.mode === "mix" ? mixRoundProgress().max : state.rounds} · دور ${escapeHtml(teamName(state.turn))} · اختاروا الفئة، وبعدين سهل أو متوسط أو صعب. كل صعوبة فيها خانتين، وحدة لكل فريق.</p>
+    <div class="play">
+      ${scoreBox(0, "teal")}
+      <div class="board">
+        ${state.selected.map((id) => {
+          const category = orderBank().find((item) => item.id === id);
+          return `<article class="category">
+            <h3>${category.name}</h3>
+            <div class="points">
+              ${[["easy", 200, "سهل"], ["medium", 400, "متوسط"], ["hard", 600, "صعب"]].map(([level, points, label]) => `
+                <div class="pair">
+                  ${[0, 1].map((slot) => {
+                    const used = state.used["order:" + id + ":" + points + ":" + slot];
+                    return `<button class="tile ${used ? "used" : ""}" data-order-id="${id}" data-points="${points}" data-slot="${slot}" ${used ? "disabled" : ""}>${label}<small>${points}</small></button>`;
+                  }).join("")}
+                </div>`).join("")}
+            </div>
+          </article>`;
+        }).join("")}
+      </div>
+      ${scoreBox(1, "clay")}
+    </div>
+  `);
+  bindLeave();
+  document.querySelectorAll("[data-order-id]").forEach((button) => {
+    button.onclick = () => openOrderTile(button.dataset.orderId, Number(button.dataset.points), Number(button.dataset.slot));
+  });
+}
+
+function openOrderTile(categoryId, points, slot) {
+  const key = "order:" + categoryId + ":" + points + ":" + slot;
+  if (state.used[key]) return;
+  state.orderChoice = { categoryId, points, slot };
+  state.difficulty = points === 200 ? "easy" : points === 600 ? "hard" : "medium";
+  openOrderRound(categoryId);
+}
+
+function openOrderRound(categoryId) {
+  const category = orderBank().find((item) => item.id === (categoryId || roundCategoryId()));
   const puzzles = category.levels[state.difficulty];
-  const seen = state.mode === "mix" && state.schedule
-    ? state.schedule.slice(0, state.round).filter((step) => {
-      const item = mixStepOf(step);
-      return item.kind === "order" && item.categoryId === roundCategoryId();
-    }).length
-    : Math.floor(state.round / state.selected.length);
-  const puzzle = puzzles[seen % puzzles.length];
+  const askedKey = "order:" + category.id + ":" + state.difficulty;
+  const usedIds = state.asked[askedKey] || [];
+  const available = puzzles
+    .map((puzzle, index) => ({ puzzle, index }))
+    .filter((item) => !usedIds.includes(item.index));
+  const choice = available[Math.floor(Math.random() * available.length)] || {
+    puzzle: puzzles[usedIds.length % puzzles.length],
+    index: usedIds.length % puzzles.length
+  };
+  const puzzle = choice.puzzle;
   if (state.mode === "mix") state.mixStep = "order";
-  state.current = { text: puzzle.q, items: shuffle(puzzle.items), answer: puzzle.items, hint: "أول شي بالترتيب: " + puzzle.items[0] };
+  state.current = {
+    categoryId: category.id,
+    text: puzzle.q,
+    items: shuffle(puzzle.items),
+    answer: puzzle.items,
+    hint: "أول شي بالترتيب: " + puzzle.items[0],
+    puzzleIndex: choice.index,
+    level: state.difficulty
+  };
   state.orderPick = [];
   state.orderResult = null;
   state.flash = "";
@@ -1320,8 +1403,17 @@ function renderOrder() {
 }
 
 function finishOrderRound() {
+  if (state.current && state.current.puzzleIndex != null) {
+    const askedKey = "order:" + state.current.categoryId + ":" + (state.current.level || state.difficulty);
+    const usedIds = state.asked[askedKey] || [];
+    if (!usedIds.includes(state.current.puzzleIndex)) state.asked[askedKey] = usedIds.concat(state.current.puzzleIndex);
+  }
   state.orderResult = null;
   state.turn = state.turn === 0 ? 1 : 0;
+  if (state.orderChoice) {
+    state.used["order:" + state.orderChoice.categoryId + ":" + state.orderChoice.points + ":" + state.orderChoice.slot] = true;
+    state.orderChoice = null;
+  }
   if (state.mode === "mix") {
     advanceMix();
     return;
@@ -1329,8 +1421,7 @@ function finishOrderRound() {
   state.round += 1;
   if (state.round >= state.rounds) state.screen = "result";
   else {
-    openOrderRound();
-    return;
+    state.screen = "orderboard";
   }
   save();
   render();
@@ -1389,6 +1480,7 @@ function render() {
   if (state.screen === "setup") renderSetup();
   else if (state.screen === "level") renderLevel();
   else if (state.screen === "board") renderBoard();
+  else if (state.screen === "orderboard") renderOrderBoard();
   else if (state.screen === "question") renderQuestion();
   else if (state.screen === "thirteen") renderThirteen();
   else if (state.screen === "thirty") renderThirty();
