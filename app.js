@@ -196,7 +196,8 @@ function canStart() {
   if (state.mode === "thirteen") return state.selected.length >= 3;
   if (state.mode === "board") return state.selected.length === 6;
   if (!state.difficulty) return false;
-  if (state.mode === "thirty" || state.mode === "order") return state.selected.length === 1;
+  if (state.mode === "thirty") return state.selected.length >= 1;
+  if (state.mode === "order") return state.selected.length === 1;
   return false;
 }
 
@@ -421,7 +422,7 @@ function renderHome() {
         </button>
         <button class="mode" id="modeThirty">
           <strong>تحدي الثلاثين</strong>
-          <span>اختاروا الفئة والصعوبة. زايدوا، وعندكم 30 ثانية تجيبون العدد.</span>
+          <span>اختاروا فئة أو أكثر، ثم الصعوبة. كل جولة فئة من اللي اخترتوه.</span>
         </button>
         <button class="mode" id="modeOrder">
           <strong>الترتيب</strong>
@@ -479,7 +480,9 @@ function renderSetup() {
     ? "اختاروا 3 فئات على الأقل. المختار الآن: " + state.selected.length
     : boardMode
       ? "اختاروا 6 فئات. المختار الآن: " + state.selected.length
-      : "اختاروا فئة واحدة، ثم اختاروا سهل أو متوسط أو صعب.";
+      : state.mode === "thirty"
+        ? "اختاروا فئة أو أكثر. المختار الآن: " + state.selected.length + ". بعدها اختاروا سهل أو متوسط أو صعب."
+        : "اختاروا فئة واحدة، ثم اختاروا سهل أو متوسط أو صعب.";
   app.innerHTML = shell(`
     <div class="top">
       <div class="brand">ل<span>مة</span></div>
@@ -527,7 +530,7 @@ function renderSetup() {
   document.querySelectorAll("[data-id]").forEach((button) => {
     button.onclick = () => {
       const id = button.dataset.id;
-      if (state.mode === "thirty" || state.mode === "order") state.selected = state.selected[0] === id ? [] : [id];
+      if (state.mode === "order") state.selected = state.selected[0] === id ? [] : [id];
       else if (state.selected.includes(id)) state.selected = state.selected.filter((item) => item !== id);
       else if (state.mode !== "board" || state.selected.length < 6) state.selected.push(id);
       state.teamA = document.getElementById("teamA").value;
@@ -783,6 +786,10 @@ function startThirty() {
   render();
 }
 
+function thirtyRoundCategory() {
+  return state.selected[state.round % state.selected.length];
+}
+
 function thirtyCategory() {
   const category = thirtyCats().find((item) => item.id === state.current.categoryId);
   if (!category) return null;
@@ -800,7 +807,7 @@ function finishThirty(success) {
   state.round += 1;
   state.turn = state.turn === 0 ? 1 : 0;
   if (state.round >= 4) state.screen = "result";
-  else state.current = { phase: "bid", categoryId: state.selected[0] };
+  else state.current = { phase: "bid", categoryId: thirtyRoundCategory() };
   save();
   render();
 }
