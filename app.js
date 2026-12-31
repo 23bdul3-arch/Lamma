@@ -1,4 +1,5 @@
 const SAVE_KEY = "lamma-family-game-v4";
+const HISTORY_KEY = "lamma-family-history-v1";
 const POINTS = [200, 400, 600];
 
 const state = {
@@ -47,8 +48,35 @@ function gameTitle() {
   return (names[state.mode] || "لعبة") + " · " + state.teamA + " و" + state.teamB;
 }
 
+function readHistory() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeHistory(rows) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(rows.slice(0, 40)));
+}
+
+function rememberGame() {
+  if (!state.gameId || state.screen === "home" || state.screen === "history" || state.screen === "setup") return;
+  const snapshot = JSON.parse(JSON.stringify(state));
+  const rows = readHistory().filter((game) => game.id !== state.gameId);
+  rows.unshift({
+    id: state.gameId,
+    title: gameTitle(),
+    updated_at: new Date().toISOString(),
+    state: snapshot
+  });
+  writeHistory(rows);
+}
+
 function save() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  rememberGame();
   if (!state.gameId || state.screen === "home" || state.screen === "history") return;
   fetch("/api/games", {
     method: "POST",
@@ -62,7 +90,7 @@ function load() {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return false;
     const saved = JSON.parse(raw);
-    if (!saved || !saved.screen || saved.screen === "home") return false;
+    if (!saved || !saved.screen || saved.screen === "home" || saved.screen === "history") return false;
     Object.assign(state, saved);
     return true;
   } catch {
@@ -287,7 +315,7 @@ function renderHome() {
     <section class="hero">
       <div class="brand">ل<span>مة</span></div>
       <h1>لمّوا الربع</h1>
-      <p>لعبة أفقية لجهاز واحد وفريقين. ${viewerName ? "الحساب: " + escapeHtml(viewerName) + ". الألعاب تنحفظ عليه." : "الألعاب تنحفظ على الحساب الداخل."}</p>
+      <p>لعبة أفقية لجهاز واحد وفريقين. ${viewerName ? "الحساب: " + escapeHtml(viewerName) + ". " : ""}الألعاب تنحفظ على هالجهاز، وتقدرون تسكّرون الصفحة وترجعون لها.</p>
       <div class="modes">
         <button class="mode" id="modeBoard">
           <strong>تحدي الفئات</strong>
@@ -572,7 +600,7 @@ function renderResult() {
 
 function bindLeave() {
   document.getElementById("leave").onclick = () => {
-    if (confirm("تبدأون لعبة جديدة؟ النتيجة الحالية بتنمسح.")) {
+    if (confirm("ترجعون للبداية؟ اللعبة الحالية تبقى في سجل الألعاب.")) {
       clearSave();
       state.screen = "home";
       state.selected = [];
@@ -790,7 +818,7 @@ function renderHistory() {
     </div>
     <section class="panel">
       <h2>سجل الألعاب</h2>
-      <p class="lead">${historyRows.length ? "اضغطوا لعبة عشان تكملونها." : "ما في ألعاب محفوظة على هالحساب."}</p>
+      <p class="lead">${historyRows.length ? "اضغطوا لعبة عشان تكملونها." : "ما في ألعاب محفوظة على هالجهاز."}</p>
       <div class="history">
         ${historyRows.map((game) => `<button class="mode" data-game="${escapeHtml(game.id)}"><strong>${escapeHtml(game.title)}</strong><span>${escapeHtml(formatWhen(game.updated_at))}</span></button>`).join("")}
       </div>
@@ -802,11 +830,23 @@ function renderHistory() {
   };
   document.querySelectorAll("[data-game]").forEach((button) => {
     button.onclick = async () => {
-      const response = await fetch("/api/games?id=" + encodeURIComponent(button.dataset.game));
-      const data = await response.json();
-      if (!data.ok) return;
-      Object.assign(state, data.game.state);
-      render();
+      const local = readHistory().find((game) => game.id === button.dataset.game);
+      if (local && local.state) {
+        Object.assign(state, local.state);
+        save();
+        render();
+        return;
+      }
+      try {
+        const response = await fetch("/api/games?id=" + encodeURIComponent(button.dataset.game));
+        const data = await response.json();
+        if (!data.ok) return;
+        Object.assign(state, data.game.state);
+        save();
+        render();
+      } catch {
+        return;
+      }
     };
   });
 }
@@ -825,12 +865,19 @@ function render() {
 }
 
 async function loadHistory() {
+  const local = readHistory();
+  historyRows = local;
   try {
     const response = await fetch("/api/games");
-    const data = await response.json();
-    historyRows = data.games || [];
+    if (response.ok) {
+      const data = await response.json();
+      if (data && Array.isArray(data.games)) {
+        const seen = new Set(local.map((game) => game.id));
+        historyRows = local.concat(data.games.filter((game) => game && game.id && !seen.has(game.id)));
+      }
+    }
   } catch {
-    historyRows = [];
+    historyRows = local;
   }
   if (state.screen === "history") renderHistory();
 }
@@ -843,6 +890,7 @@ async function boot() {
   } catch {
     viewerName = "";
   }
+  load();
   render();
 }
 
