@@ -966,7 +966,6 @@ function renderThirteen() {
         </form>
         <div class="actions">
           <button class="ghost" type="button" id="revealAll">كشف الإجابات</button>
-          <button class="quiet" type="button" id="skipQuestion">تخطي السؤال</button>
         </div>`}
         ${state.showJudge && !state.answersShown ? `<div class="judge">${state.deck.filter((card) => !card.open).map((card) => `<button type="button" data-reveal="${card.id}">${escapeHtml(card.text)} (${card.points})</button>`).join("")}</div>` : ""}
         <p class="lead">المقفلة الآن: ${closed}. كل سؤال فيه 13 جواب: 10 تعطي نقاط، و3 فخاخ صحيحة تخصم. السهل بـ 100، والأصعب يوصل 1000.</p>
@@ -987,8 +986,6 @@ function renderThirteen() {
   };
   const revealAll = document.getElementById("revealAll");
   if (revealAll) revealAll.onclick = () => revealAllAnswers();
-  const skipQuestion = document.getElementById("skipQuestion");
-  if (skipQuestion) skipQuestion.onclick = () => skipThirteen();
   const nextQuestion = document.getElementById("nextQuestion");
   if (nextQuestion) nextQuestion.onclick = () => skipThirteen();
   document.querySelectorAll("[data-reveal]").forEach((button) => {

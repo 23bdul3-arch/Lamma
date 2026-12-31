@@ -1342,6 +1342,906 @@ window.LAMMA_THIRTEEN_CATS = [
         ]
       }
     ]
+  },
+  {
+    "id": "deen",
+    "name": "دين",
+    "questions": [
+      {
+        "q": "سمّوا نبياً",
+        "answers": [
+          {
+            "text": "محمد",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "موسى",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "عيسى",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "إبراهيم",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "نوح",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "يوسف",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "آدم",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "يونس",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "سليمان",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "داود",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "صالح",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "هود",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "شعيب",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      },
+      {
+        "q": "سمّوا شيئاً من الصلاة",
+        "answers": [
+          {
+            "text": "الوضوء",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "الأذان",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "الإقامة",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "الركوع",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "السجود",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "الفاتحة",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "التشهد",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "السلام",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "القبلة",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "المسجد",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "الإمام",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "المؤذن",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "التكبير",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "quran",
+    "name": "قرآن كريم",
+    "questions": [
+      {
+        "q": "سمّوا سورة",
+        "answers": [
+          {
+            "text": "الفاتحة",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "البقرة",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "يس",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "الرحمن",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "الإخلاص",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "الفلق",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "الناس",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "الكهف",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "مريم",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "يوسف",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "الملك",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "النبأ",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "العلق",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      },
+      {
+        "q": "سمّوا جزءاً أو اسماً من القرآن",
+        "answers": [
+          {
+            "text": "جزء عم",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "جزء تبارك",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "الفاتحة",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "آية الكرسي",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "السبع المثاني",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "المصحف",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "السورة",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "الآية",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "البسملة",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "التفسير",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "التلاوة",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "الحفظ",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "التجويد",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cars",
+    "name": "سيارات",
+    "questions": [
+      {
+        "q": "سمّوا ماركة سيارات",
+        "answers": [
+          {
+            "text": "تويوتا",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "نيسان",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "هوندا",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "مرسيدس",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "بي إم",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "كيا",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "هيونداي",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "فورد",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "لكزس",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "شفروليه",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "أودي",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "فولفو",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "تسلا",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      },
+      {
+        "q": "سمّوا شيئاً في السيارة",
+        "answers": [
+          {
+            "text": "المقود",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "الفرامل",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "الإطار",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "المقعد",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "المرآة",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "المحرك",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "الحزام",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "الضوء",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "الباب",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "المفتاح",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "الزجاج",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "المساحات",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "البوق",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sport",
+    "name": "رياضة",
+    "questions": [
+      {
+        "q": "سمّوا رياضة",
+        "answers": [
+          {
+            "text": "كرة القدم",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "كرة السلة",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "كرة الطائرة",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "التنس",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "السباحة",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "الجري",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "الدراجات",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "الكاراتيه",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "الملاكمة",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "الجمباز",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "الغولف",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "الرماية",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "التجديف",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      },
+      {
+        "q": "سمّوا شيئاً في الملعب",
+        "answers": [
+          {
+            "text": "الكرة",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "المرمى",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "الشبكة",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "الحكم",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "الصافرة",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "الهدف",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "الفريق",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "اللاعب",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "الملعب",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "المدرج",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "القميص",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "الحذاء",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "المدرب",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "jobs",
+    "name": "مهن",
+    "questions": [
+      {
+        "q": "سمّوا مهنة",
+        "answers": [
+          {
+            "text": "طبيب",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "معلم",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "مهندس",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "طيار",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "شرطي",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "طباخ",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "ممرض",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "صيدلي",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "سائق",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "محامي",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "نجار",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "حداد",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "خياط",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      },
+      {
+        "q": "سمّوا مكان عمل",
+        "answers": [
+          {
+            "text": "مستشفى",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "مدرسة",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "مطار",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "مطعم",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "محكمة",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "مصنع",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "مزرعة",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "صيدلية",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "مكتب",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "سوق",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "ورشة",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "ميناء",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "مسجد",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "history",
+    "name": "تاريخ",
+    "questions": [
+      {
+        "q": "سمّوا خليفة من الخلفاء الراشدين أو اسماً من التاريخ الإسلامي",
+        "answers": [
+          {
+            "text": "أبو بكر",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "عمر",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "عثمان",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "علي",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "معاوية",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "هارون الرشيد",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "صلاح الدين",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "عمر بن عبد العزيز",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "خالد بن الوليد",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "طارق بن زياد",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "أبو عبيدة",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "سعد بن أبي وقاص",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "عمرو بن العاص",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      },
+      {
+        "q": "سمّوا مدينة تاريخية",
+        "answers": [
+          {
+            "text": "مكة",
+            "points": 100,
+            "aliases": []
+          },
+          {
+            "text": "المدينة",
+            "points": 200,
+            "aliases": []
+          },
+          {
+            "text": "القدس",
+            "points": 300,
+            "aliases": []
+          },
+          {
+            "text": "بغداد",
+            "points": 400,
+            "aliases": []
+          },
+          {
+            "text": "دمشق",
+            "points": 500,
+            "aliases": []
+          },
+          {
+            "text": "القاهرة",
+            "points": 600,
+            "aliases": []
+          },
+          {
+            "text": "قرطبة",
+            "points": 700,
+            "aliases": []
+          },
+          {
+            "text": "غرناطة",
+            "points": 800,
+            "aliases": []
+          },
+          {
+            "text": "إسطنبول",
+            "points": 900,
+            "aliases": []
+          },
+          {
+            "text": "الكويت",
+            "points": 1000,
+            "aliases": []
+          }
+        ],
+        "traps": [
+          {
+            "text": "البصرة",
+            "points": -100,
+            "aliases": []
+          },
+          {
+            "text": "الكوفة",
+            "points": -300,
+            "aliases": []
+          },
+          {
+            "text": "صنعاء",
+            "points": -700,
+            "aliases": []
+          }
+        ]
+      }
+    ]
   }
 ];
 
