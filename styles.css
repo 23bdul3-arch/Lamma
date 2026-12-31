@@ -206,9 +206,11 @@ input {
 
 .board {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 8px;
 }
+
+.tile small { display: block; font-size: 13px; opacity: 0.85; }
 
 .category {
   background: var(--card);

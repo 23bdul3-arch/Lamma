@@ -330,7 +330,9 @@ function award(winner) {
   }
   state.round += 1;
   if (state.round >= state.rounds) state.screen = "result";
-  else {
+  else if (state.mode === "board") {
+    state.screen = "board";
+  } else {
     openBoardRound();
     return;
   }
@@ -571,7 +573,7 @@ function renderHome() {
       <div class="modes">
         <button class="mode" id="modeBoard">
           <strong>تحدي الفئات</strong>
-          <span>اختاروا 5 فئات أو أكثر وعدد الجولات. بعد البداية تختارون الصعوبة.</span>
+          <span>اختاروا 5 فئات أو أكثر. بعد البداية تظهر الفئات، وتختارون سهل أو متوسط أو صعب من كل فئة.</span>
         </button>
         <button class="mode" id="modeMix">
           <strong>اللعبة الجامعة</strong>
@@ -745,6 +747,13 @@ function prepareGame() {
   state.difficulty = "";
   state.mixStep = state.mode === "mix" ? "board" : "";
   state.current = null;
+  if (state.mode === "board") {
+    state.hints = [hintBudget(), hintBudget()];
+    state.screen = "board";
+    save();
+    render();
+    return;
+  }
   state.screen = "level";
   save();
   render();
@@ -791,10 +800,19 @@ function mixRoundProgress() {
 }
 
 function playBar() {
-  const category = categories().find((item) => item.id === roundCategoryId());
+  const categoryId = state.mode === "board" && state.current ? state.current.categoryId : roundCategoryId();
+  const category = categories().find((item) => item.id === categoryId);
   const progress = state.mode === "mix" ? mixRoundProgress() : { now: Math.min(state.round + 1, state.rounds), max: state.rounds, kind: "" };
   const part = progress.kind ? mixKindName(progress.kind) : "";
-  return `<p class="playbar">الفئة: ${escapeHtml(category ? category.name : "")} · الصعوبة: ${difficultyName()} · الجولة ${progress.now} من ${progress.max}${part ? " · " + part : ""}</p>`;
+  const level = state.mode === "board" && state.current ? pointsName(state.current.points) : difficultyName();
+  return `<p class="playbar">الفئة: ${escapeHtml(category ? category.name : "")} · الصعوبة: ${level} · الجولة ${progress.now} من ${progress.max}${part ? " · " + part : ""}</p>`;
+}
+
+function pointsName(points) {
+  if (points === 200) return "سهل";
+  if (points === 400) return "متوسط";
+  if (points === 600) return "صعب";
+  return difficultyName();
 }
 
 function openMixStep() {
@@ -873,37 +891,12 @@ function scoreBox(index, tone) {
 }
 
 function renderBoard() {
-  if (!state.difficulty) {
-    app.innerHTML = shell(`
-      <div class="top">
-        <div class="brand">ل<span>مة</span></div>
-        <button class="quiet" id="leave">لعبة جديدة</button>
-      </div>
-      <section class="panel">
-        <h2>اختاروا الصعوبة</h2>
-        <p class="lead">سهل = 200، متوسط = 400، صعب = 600.</p>
-        <div class="cats levels">
-          <button class="cat" data-level="easy">سهل<br>200</button>
-          <button class="cat" data-level="medium">متوسط<br>400</button>
-          <button class="cat" data-level="hard">صعب<br>600</button>
-        </div>
-      </section>
-    `);
-    bindLeave();
-    document.querySelectorAll("[data-level]").forEach((button) => {
-      button.onclick = () => {
-        state.difficulty = button.dataset.level;
-        save();
-        render();
-      };
-    });
-    return;
-  }
   app.innerHTML = shell(`
     <div class="top">
       <div class="brand">ل<span>مة</span></div>
       <button class="quiet" id="leave">لعبة جديدة</button>
     </div>
+    <p class="playbar">الجولة ${Math.min(state.round + 1, state.rounds)} من ${state.rounds} · دور ${escapeHtml(teamName(state.turn))} · اختاروا الفئة، وبعدين سهل أو متوسط أو صعب منها.</p>
     ${state.current ? `<p class="open-note">في سؤال مفتوح. كمّلوه قبل اختيار سؤال ثاني.</p>` : ""}
     <div class="play">
       ${scoreBox(0, "teal")}
@@ -913,11 +906,9 @@ function renderBoard() {
           return `<article class="category">
             <h3>${category.name}</h3>
             <div class="points">
-              ${[0, 1].map((slot) => {
-                const points = boardPoints();
-                const used = state.used[id + ":" + points + ":" + slot];
-                const open = state.current && state.current.categoryId === id && state.current.slot === slot;
-                return `<button class="tile ${used ? "used" : ""} ${open ? "open" : ""}" data-id="${id}" data-points="${points}" data-slot="${slot}" ${used ? "disabled" : ""}>${open ? "مفتوح" : points}</button>`;
+              ${[["easy", 200, "سهل"], ["medium", 400, "متوسط"], ["hard", 600, "صعب"]].map(([level, points, label]) => {
+                const used = state.used[id + ":" + points + ":0"];
+                return `<button class="tile ${used ? "used" : ""}" data-id="${id}" data-points="${points}" data-slot="0" ${used ? "disabled" : ""}>${label}<small>${points}</small></button>`;
               }).join("")}
             </div>
           </article>`;
