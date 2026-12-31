@@ -1,6 +1,12 @@
 const SAVE_KEY = "lamma-family-game-v4";
 const HISTORY_KEY = "lamma-family-history-v1";
 const TOKEN_KEY = "lamma-session-v1";
+
+function apiUrl(path) {
+  const base = String(window.LAMMA_API || "").replace(/\/$/, "");
+  if (!base) return path;
+  return base + path.replace(/^\/api/, "");
+}
 const POINTS = [200, 400, 600];
 
 const state = {
@@ -91,7 +97,7 @@ function save() {
   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   rememberGame();
   if (!state.gameId || state.screen === "home" || state.screen === "history") return;
-  fetch("/api/games", {
+  fetch(apiUrl("/api/games"), {
     method: "POST",
     headers: authHeaders({ "content-type": "application/json" }),
     body: JSON.stringify({ id: state.gameId, title: gameTitle(), state })
@@ -349,7 +355,7 @@ function renderLogin() {
     const username = document.getElementById("username").value;
     const password = document.getElementById("password").value;
     try {
-      const response = await fetch(path, {
+      const response = await fetch(apiUrl(path), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ username, password })
@@ -426,7 +432,7 @@ function renderHome() {
     loadHistory();
   };
   document.getElementById("logout").onclick = async () => {
-    await fetch("/api/logout", { method: "POST", headers: authHeaders() }).catch(() => {});
+    await fetch(apiUrl("/api/logout"), { method: "POST", headers: authHeaders() }).catch(() => {});
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(SAVE_KEY);
     viewerName = "";
@@ -910,7 +916,7 @@ function renderHistory() {
   document.querySelectorAll("[data-game]").forEach((button) => {
     button.onclick = async () => {
       try {
-        const response = await fetch("/api/games?id=" + encodeURIComponent(button.dataset.game), { headers: authHeaders() });
+        const response = await fetch(apiUrl("/api/games?id=" + encodeURIComponent(button.dataset.game)), { headers: authHeaders() });
         const data = await response.json();
         if (data.ok && data.game && data.game.state) {
           Object.assign(state, data.game.state);
@@ -947,7 +953,7 @@ async function loadHistory() {
   const local = readHistory();
   historyRows = local;
   try {
-    const response = await fetch("/api/games", { headers: authHeaders() });
+    const response = await fetch(apiUrl("/api/games"), { headers: authHeaders() });
     if (response.ok) {
       const data = await response.json();
       if (data && Array.isArray(data.games)) {
@@ -965,7 +971,7 @@ async function boot() {
   const token = sessionToken();
   if (token) {
     try {
-      const response = await fetch("/api/me", { headers: authHeaders() });
+      const response = await fetch(apiUrl("/api/me"), { headers: authHeaders() });
       const data = await response.json();
       if (data.ok) viewerName = data.name || "";
       else localStorage.removeItem(TOKEN_KEY);

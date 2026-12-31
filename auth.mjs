@@ -14,7 +14,7 @@ export function usernameKey(value) {
 }
 
 export function validUsername(value) {
-  return /^[\p{L}\p{N}_ ]{2,24}$/u.test(cleanUsername(value));
+  return /^[\p{L}\p{M}\p{N}_ ]{2,24}$/u.test(cleanUsername(value));
 }
 
 export function validPassword(value) {
