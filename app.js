@@ -577,7 +577,7 @@ function renderHome() {
         </button>
         <button class="mode" id="modeMix">
           <strong>اللعبة الجامعة</strong>
-          <span>اختاروا 5 فئات أو أكثر، وكم سؤال من كل نوع. الفئات والترتيب يظهرون بلوحة، وكل صعوبة فيها خانتين.</span>
+          <span>اختاروا 5 فئات أو أكثر، وكم سؤال من كل نوع. الفئات والترتيب بلوحة بخانتين، والثلاثين أسئلته مقفولة.</span>
         </button>
         <button class="mode" id="modeThirteen">
           <strong>سؤال و١٣ جواب</strong>
@@ -585,7 +585,7 @@ function renderHome() {
         </button>
         <button class="mode" id="modeThirty">
           <strong>تحدي الثلاثين</strong>
-          <span>اختاروا 5 فئات أو أكثر وعدد الجولات. بعد البداية تختارون الصعوبة.</span>
+          <span>اختاروا 5 فئات أو أكثر وعدد الجولات. السؤال مقفول: 30 أو 35 جواب، وبعد البداية تختارون الصعوبة.</span>
         </button>
         <button class="mode" id="modeOrder">
           <strong>الترتيب</strong>
@@ -1135,7 +1135,10 @@ function thirtyRoundCategory() {
 function thirtyCategory() {
   const category = thirtyCats().find((item) => item.id === state.current.categoryId);
   if (!category) return null;
-  return { ...category, answers: category.levels[state.difficulty] || category.levels.medium };
+  const level = category.levels[state.difficulty] || category.levels.medium;
+  const answers = Array.isArray(level) ? level : level.answers;
+  const prompt = Array.isArray(level) ? category.prompt : level.prompt;
+  return { ...category, answers, prompt, closedCount: answers.length };
 }
 
 function finishThirty(success) {
@@ -1185,19 +1188,19 @@ function renderThirty() {
           <span>دور ${escapeHtml(teamName(state.turn))}</span>
         </div>
         ${phase === "pick" ? `
-          <p class="prompt">اختاروا فئة فيها 30 جواب</p>
+          <p class="prompt">اختاروا فئة. كل سؤال مقفول على 30 أو 35 جواب</p>
           <div class="cats">${thirtyCats().map((item) => `<button class="cat" data-thirty="${item.id}">${item.name}</button>`).join("")}</div>
         ` : ""}
         ${phase === "bid" ? `
           <p class="prompt">${escapeHtml(category.prompt)}</p>
-          <p class="lead">المزايدة الحالية: ${state.bid || "ما في"} ${state.bid ? "لصالح " + escapeHtml(teamName(state.bidLeader)) : ""}</p>
-          <div class="judge">${Array.from({ length: 30 - state.bid }, (_, index) => state.bid + index + 1).map((number) => `<button type="button" data-bid="${number}">${number}</button>`).join("")}</div>
+          <p class="lead">القائمة مقفولة وفيها ${category.closedCount} جواب. المزايدة الحالية: ${state.bid || "ما في"} ${state.bid ? "لصالح " + escapeHtml(teamName(state.bidLeader)) : ""}</p>
+          <div class="judge">${Array.from({ length: category.closedCount - state.bid }, (_, index) => state.bid + index + 1).map((number) => `<button type="button" data-bid="${number}">${number}</button>`).join("")}</div>
           ${state.bid ? `<button class="ghost" id="passBid">أكتفي</button>` : ""}
         ` : ""}
         ${phase === "play" ? `
           <p class="prompt">${escapeHtml(category.prompt)}: ${state.bid}</p>
           <p class="clock" id="clock">${left}</p>
-          <p class="lead">المحسوب: ${state.thirtySaid.length} من ${state.bid}. الحكم يضغط الجواب لما ينقال.</p>
+          <p class="lead">القائمة مقفولة: ${category.closedCount} جواب فقط. المحسوب: ${state.thirtySaid.length} من ${state.bid}. الحكم يضغط الجواب لما ينقال.</p>
           <div class="judge">${category.answers.map((answer) => `<button type="button" data-said="${escapeHtml(answer)}" ${state.thirtySaid.includes(answer) ? "disabled" : ""}>${escapeHtml(answer)}</button>`).join("")}</div>
           ${state.showHint ? `<div class="hint">تلميح: ${escapeHtml(state.current.hint || "")}</div>` : ""}
           <button class="ghost" id="hint" ${state.hints[state.bidLeader] > 0 && !state.showHint ? "" : "disabled"}>${state.showHint ? "التلميح ظاهر" : state.hints[state.bidLeader] > 0 ? "تلميح" : "التلميح مستخدم"}</button>
@@ -1477,6 +1480,8 @@ function renderHistory() {
 }
 
 function render() {
+  const previousScreen = render.screen || "";
+  const scrollY = window.scrollY;
   if (state.screen === "setup") renderSetup();
   else if (state.screen === "level") renderLevel();
   else if (state.screen === "board") renderBoard();
@@ -1488,7 +1493,13 @@ function render() {
   else if (state.screen === "history") renderHistory();
   else if (state.screen === "result") renderResult();
   else renderHome();
-  window.scrollTo(0, 0);
+  render.screen = state.screen;
+  if (previousScreen === state.screen && state.screen === "thirty") {
+    window.scrollTo(0, scrollY);
+    requestAnimationFrame(() => window.scrollTo(0, scrollY));
+  } else {
+    window.scrollTo(0, 0);
+  }
 }
 
 async function loadHistory() {
