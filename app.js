@@ -119,7 +119,8 @@ function repairLoadedState() {
   const chosen = [3, 5, 8].includes(rounds.board) && [3, 5, 8].includes(rounds.thirty) && [3, 5, 8].includes(rounds.order);
   const scheduleOk = Array.isArray(state.schedule) && state.schedule.length > 0 && state.schedule.every((step) => step && step.kind && step.categoryId);
   if (state.screen === "setup" || state.screen === "home" || state.screen === "history") return;
-  if (!chosen || (state.screen !== "level" && !scheduleOk)) {
+  if (state.screen === "level" && scheduleOk) state.screen = "thirtyboard";
+  if (!chosen || (state.screen !== "thirtyboard" && state.screen !== "level" && !scheduleOk)) {
     state.screen = "setup";
     state.schedule = [];
     state.current = null;
@@ -577,7 +578,7 @@ function renderHome() {
         </button>
         <button class="mode" id="modeMix">
           <strong>اللعبة الجامعة</strong>
-          <span>اختاروا 5 فئات أو أكثر، وكم سؤال من كل نوع. الفئات والترتيب بلوحة بخانتين، والثلاثين أسئلته مقفولة.</span>
+          <span>اختاروا 5 فئات أو أكثر، وكم سؤال من كل نوع. كل جولة تختارون الفئة والصعوبة من اللوحة.</span>
         </button>
         <button class="mode" id="modeThirteen">
           <strong>سؤال و١٣ جواب</strong>
@@ -585,7 +586,7 @@ function renderHome() {
         </button>
         <button class="mode" id="modeThirty">
           <strong>تحدي الثلاثين</strong>
-          <span>اختاروا 5 فئات أو أكثر وعدد الجولات. السؤال مقفول: 30 أو 35 جواب، وبعد البداية تختارون الصعوبة.</span>
+          <span>اختاروا 5 فئات أو أكثر. بعد البداية تظهر الفئات، وكل جولة تختارون سهل أو متوسط أو صعب. السؤال مقفول.</span>
         </button>
         <button class="mode" id="modeOrder">
           <strong>الترتيب</strong>
@@ -768,6 +769,13 @@ function prepareGame() {
     openMixStep();
     return;
   }
+  if (state.mode === "thirty") {
+    state.hints = [hintBudget(), hintBudget()];
+    state.screen = "thirtyboard";
+    save();
+    render();
+    return;
+  }
   state.screen = "level";
   save();
   render();
@@ -793,8 +801,13 @@ function renderLevel() {
   document.querySelectorAll("[data-level]").forEach((button) => {
     button.onclick = () => {
       state.difficulty = button.dataset.level;
-      if (state.mode === "mix") startThirtyPlay();
-      else launchPlay();
+      if (state.mode === "mix" || state.mode === "thirty") {
+        state.screen = "thirtyboard";
+        save();
+        render();
+        return;
+      }
+      launchPlay();
     };
   });
 }
@@ -841,13 +854,9 @@ function openMixStep() {
   state.mixStep = step.kind;
   state.current = null;
   if (step.kind === "thirty") {
-    if (!state.difficulty) {
-      state.screen = "level";
-      save();
-      render();
-      return;
-    }
-    startThirtyPlay();
+    state.screen = "thirtyboard";
+    save();
+    render();
     return;
   }
   state.screen = step.kind === "order" ? "orderboard" : "board";
@@ -881,8 +890,13 @@ function launchPlay() {
     openBoardRound();
     return;
   }
-  if (state.mode === "thirty") startThirtyPlay();
-  else openOrderRound();
+  if (state.mode === "thirty") {
+    state.screen = "thirtyboard";
+    save();
+    render();
+    return;
+  }
+  openOrderRound();
 }
 
 function openBoardRound() {
@@ -895,8 +909,8 @@ function openBoardRound() {
   render();
 }
 
-function startThirtyPlay() {
-  state.current = { phase: "bid", categoryId: roundCategoryId() };
+function startThirtyPlay(categoryId) {
+  state.current = { phase: "bid", categoryId: categoryId || roundCategoryId() };
   state.bid = 0;
   state.passed = false;
   state.thirtySaid = [];
@@ -1150,13 +1164,18 @@ function finishThirty(success) {
     : `${teamName(state.bidLeader)} ما كمّل ${state.bid} وانخصم ${stake}`;
   state.timerEnds = 0;
   state.turn = state.turn === 0 ? 1 : 0;
+  if (state.thirtyChoice) {
+    state.used["thirty:" + state.thirtyChoice.categoryId + ":" + state.thirtyChoice.points + ":" + state.thirtyChoice.slot] = true;
+    state.thirtyChoice = null;
+  }
+  state.current = null;
   if (state.mode === "mix") {
     advanceMix();
     return;
   }
   state.round += 1;
   if (state.round >= state.rounds) state.screen = "result";
-  else state.current = { phase: "bid", categoryId: roundCategoryId() };
+  else state.screen = "thirtyboard";
   save();
   render();
 }
@@ -1268,6 +1287,49 @@ function renderThirty() {
   });
   clearInterval(timerHandle);
   if (state.timerEnds) timerHandle = setInterval(tickThirty, 250);
+}
+
+function renderThirtyBoard() {
+  app.innerHTML = shell(`
+    <div class="top">
+      <div class="brand">ل<span>مة</span></div>
+      <button class="quiet" id="leave">لعبة جديدة</button>
+    </div>
+    <p class="playbar">الجولة ${state.mode === "mix" ? mixRoundProgress().now : Math.min(state.round + 1, state.rounds)} من ${state.mode === "mix" ? mixRoundProgress().max : state.rounds} · دور ${escapeHtml(teamName(state.turn))} · اختاروا الفئة، وبعدين سهل أو متوسط أو صعب. كل صعوبة فيها خانتين، وحدة لكل فريق.</p>
+    <div class="play">
+      ${scoreBox(0, "teal")}
+      <div class="board">
+        ${state.selected.map((id) => {
+          const category = thirtyCats().find((item) => item.id === id);
+          return `<article class="category">
+            <h3>${category.name}</h3>
+            <div class="points">
+              ${[["easy", 200, "سهل"], ["medium", 400, "متوسط"], ["hard", 600, "صعب"]].map(([level, points, label]) => `
+                <div class="pair">
+                  ${[0, 1].map((slot) => {
+                    const used = state.used["thirty:" + id + ":" + points + ":" + slot];
+                    return `<button class="tile ${used ? "used" : ""}" data-thirty-id="${id}" data-points="${points}" data-slot="${slot}" ${used ? "disabled" : ""}>${label}<small>${points}</small></button>`;
+                  }).join("")}
+                </div>`).join("")}
+            </div>
+          </article>`;
+        }).join("")}
+      </div>
+      ${scoreBox(1, "clay")}
+    </div>
+  `);
+  bindLeave();
+  document.querySelectorAll("[data-thirty-id]").forEach((button) => {
+    button.onclick = () => openThirtyTile(button.dataset.thirtyId, Number(button.dataset.points), Number(button.dataset.slot));
+  });
+}
+
+function openThirtyTile(categoryId, points, slot) {
+  const key = "thirty:" + categoryId + ":" + points + ":" + slot;
+  if (state.used[key]) return;
+  state.thirtyChoice = { categoryId, points, slot };
+  state.difficulty = points === 200 ? "easy" : points === 600 ? "hard" : "medium";
+  startThirtyPlay(categoryId);
 }
 
 function renderOrderBoard() {
@@ -1486,6 +1548,7 @@ function render() {
   else if (state.screen === "level") renderLevel();
   else if (state.screen === "board") renderBoard();
   else if (state.screen === "orderboard") renderOrderBoard();
+  else if (state.screen === "thirtyboard") renderThirtyBoard();
   else if (state.screen === "question") renderQuestion();
   else if (state.screen === "thirteen") renderThirteen();
   else if (state.screen === "thirty") renderThirty();
